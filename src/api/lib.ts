@@ -1,3 +1,4 @@
+
 import axios from 'axios'
 import { user } from '../data/user'
 import { Goal, Transaction, User } from './types'
@@ -9,6 +10,7 @@ export async function getUser(): Promise<User | null> {
     const response = await axios.get(`${API_ROOT}/api/User/${user.id}`)
     return response.data
   } catch (error: any) {
+    console.error('Failed to fetch user:', error)
     return null
   }
 }
@@ -18,6 +20,7 @@ export async function getTransactions(): Promise<Transaction[] | null> {
     const response = await axios.get(`${API_ROOT}/api/Transaction/User/${user.id}`)
     return response.data
   } catch (error: any) {
+    console.error('Failed to fetch transactions:', error)
     return null
   }
 }
@@ -25,8 +28,15 @@ export async function getTransactions(): Promise<Transaction[] | null> {
 export async function getGoals(): Promise<Goal[] | null> {
   try {
     const response = await axios.get(`${API_ROOT}/api/Goal/User/${user.id}`)
+
+    console.log(
+  'House goal:',
+  response.data.find((goal: Goal) => goal.id === '62a3f587102e921da1253d32')
+)
+
     return response.data
   } catch (error: any) {
+    console.error('Failed to fetch goals:', error)
     return null
   }
 }
@@ -39,6 +49,7 @@ export async function createGoal(): Promise<Goal | null> {
     })
     return response.data
   } catch (error: any) {
+    console.error('Failed to create goal:', error)
     return null
   }
 }
@@ -48,6 +59,7 @@ export async function updateGoal(goalId: string, updatedGoal: Goal): Promise<boo
     await axios.put(`${API_ROOT}/api/Goal/${goalId}`, updatedGoal)
     return true
   } catch (error: any) {
+    console.error('Failed to update goal:', error)
     return false
   }
 }

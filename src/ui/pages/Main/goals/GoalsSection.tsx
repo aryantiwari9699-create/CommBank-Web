@@ -1,9 +1,14 @@
+
 import { faPlusCircle } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { createGoal as createGoalApi, getGoals } from '../../../../api/lib'
-import { createGoal as createGoalRedux, selectGoalsList } from '../../../../store/goalsSlice'
+import {
+  createGoal as createGoalRedux,
+  selectGoalsList,
+  setGoals,
+} from '../../../../store/goalsSlice'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
   setContent as setContentRedux,
@@ -19,11 +24,21 @@ export default function GoalsSection() {
   const goalIds = useAppSelector(selectGoalsList)
 
   useEffect(() => {
-    async function fetch() {
+    let isMounted = true
+
+    async function fetchGoals() {
       const goals = await getGoals()
-      goals?.forEach((goal) => dispatch(createGoalRedux(goal)))
+
+      if (isMounted && goals) {
+        dispatch(setGoals(goals))
+      }
     }
-    fetch()
+
+    fetchGoals()
+
+    return () => {
+      isMounted = false
+    }
   }, [dispatch])
 
   const onClick = async () => {
